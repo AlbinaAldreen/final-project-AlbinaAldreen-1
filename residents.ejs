@@ -1,0 +1,92 @@
+<%- include('partials/header') %>
+<h1 class="h3 mb-4">Residents</h1>
+
+<div class="row g-4">                                 <!-- used code from class template -->
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">Add Resident</h2>
+        <form method="post" action="/residents">
+          <div class="mb-3">
+            <label class="form-label">First Name</label>
+            <input name="firstname" class="form-control" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Last Name</label>
+            <input name="lastname" class="form-control" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Age</label>
+            <input type="number" name="age" class="form-control" min="0" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Room</label>
+            <select name="room" class="form-select" required>
+              <option value="" disabled selected>Select a room</option>
+              <% rooms.forEach(function(r) { %>
+                <option value="<%= r.id %>">
+                  Room <%= r.number %> (Capacity <%= r.capacity %>)
+                </option>
+              <% }) %>
+            </select>
+          </div>
+          <button class="btn btn-primary">Add</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">Existing Residents</h2>
+        <div class="table-responsive">
+          <table class="table table-striped align-middle">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>First</th>
+                <th>Last</th>
+                <th>Age</th>
+                <th>Room</th>
+                <th style="width: 280px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% residents.forEach(function(p, idx) { %>
+                <tr>
+                  <td><%= idx + 1 %></td>
+                  <td><%= p.firstname %></td>
+                  <td><%= p.lastname %></td>
+                  <td><%= p.age %></td>
+                  <td>Room <%= p.room %> (hidden ID)</td>
+                  <td>
+                    <form class="d-inline" method="post" action="/residents/<%= p.id %>/update">
+                      <input type="hidden" name="id" value="<%= p.id %>">
+                      <input name="firstname" value="<%= p.firstname %>" class="form-control form-control-sm d-inline" style="width:110px" required />
+                      <input name="lastname" value="<%= p.lastname %>" class="form-control form-control-sm d-inline" style="width:110px" required />
+                      <input type="number" name="age" value="<%= p.age %>" class="form-control form-control-sm d-inline" style="width:80px" required />
+                      <select name="room" class="form-select form-select-sm d-inline" style="width:140px" required>
+                        <% rooms.forEach(function(r) { %>
+                          <option value="<%= r.id %>" <%= String(r.id) === String(p.room) ? 'selected' : '' %>>
+                            R<%= r.number %> (cap <%= r.capacity %>)
+                          </option>
+                        <% }) %>
+                      </select>
+                      <button class="btn btn-sm btn-outline-primary">Save</button>
+                    </form>
+                    <form class="d-inline" method="post" action="/residents/<%= p.id %>/delete">
+                      <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this resident?');">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

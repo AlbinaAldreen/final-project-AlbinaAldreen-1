@@ -1,0 +1,87 @@
+<%- include('partials/header') %>
+<h1 class="h3 mb-4">Rooms</h1>
+                                                  <!-- used code from class template -->
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">Add Room</h2>
+        <form method="post" action="/rooms">
+          <div class="mb-3">
+            <label class="form-label">Capacity</label>
+            <input type="number" name="capacity" class="form-control" min="1" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Room Number</label>
+            <input type="number" name="number" class="form-control" required />
+            <div class="form-text">Should start with the floor level, e.g., 201, 202...</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Floor</label>
+            <select name="floor" class="form-select" required>
+              <option value="" disabled selected>Select a floor</option>
+              <% floors.forEach(function(f) { %>
+                <option value="<%= f.id %>">Level <%= f.level %> — <%= f.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <button class="btn btn-primary">Add</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">Existing Rooms</h2>
+        <div class="table-responsive">
+          <table class="table table-striped align-middle">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Capacity</th>
+                <th>Number</th>
+                <th>Floor (Level — Name)</th>
+                <th style="width: 260px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% rooms.forEach(function(room, idx) { %>
+                <tr>
+                  <td><%= idx + 1 %></td>
+                  <td><%= room.capacity %></td>
+                  <td><%= room.number %></td>
+                  <td>
+                    <!-- Show floor by level/name if provided via backend join; fallback to ID hidden -->
+                    <span>Floor ID hidden</span>
+                  </td>
+                  <td>
+                    <form class="d-inline" method="post" action="/rooms/<%= room.id %>/update">
+                      <input type="hidden" name="id" value="<%= room.id %>">
+                      <input type="number" name="capacity" value="<%= room.capacity %>" class="form-control form-control-sm d-inline" style="width:70px" required />
+                      <input type="number" name="number" value="<%= room.number %>" class="form-control form-control-sm d-inline" style="width:90px" required />
+                      <select name="floor" class="form-select form-select-sm d-inline" style="width:140px" required>
+                        <% floors.forEach(function(f) { %>
+                          <option value="<%= f.id %>" <%= String(f.id) === String(room.floor) ? 'selected' : '' %>>
+                            L<%= f.level %> — <%= f.name %>
+                          </option>
+                        <% }) %>
+                      </select>
+                      <button class="btn btn-sm btn-outline-primary">Save</button>
+                    </form>
+                    <form class="d-inline" method="post" action="/rooms/<%= room.id %>/delete">
+                      <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this room?');">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,65 @@
+<%- include('partials/header') %>
+<h1 class="h3 mb-4">Floors</h1>            <!-- used code from class template -->
+
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">Add Floor</h2>
+        <form method="post" action="/floors">
+          <div class="mb-3">
+            <label class="form-label">Level</label>
+            <input type="number" name="level" class="form-control" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input name="name" class="form-control" required />
+          </div>
+          <button class="btn btn-primary">Add</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">Existing Floors</h2>
+        <div class="table-responsive">
+          <table class="table table-striped align-middle">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Level</th>
+                <th>Name</th>
+                <th style="width: 220px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% floors.forEach(function(floor, idx) { %>
+                <tr>
+                  <td><%= idx + 1 %></td>
+                  <td><%= floor.level %></td>
+                  <td><%= floor.name %></td>
+                  <td>
+                    <!-- Edit: inline small form (ID kept hidden) -->
+                    <form class="d-inline" method="post" action="/floors/<%= floor.id %>/update">
+                      <input type="hidden" name="id" value="<%= floor.id %>">
+                      <input type="number" name="level" value="<%= floor.level %>" class="form-control form-control-sm d-inline" style="width:90px" required />
+                      <input name="name" value="<%= floor.name %>" class="form-control form-control-sm d-inline" style="width:120px" required />
+                      <button class="btn btn-sm btn-outline-primary">Save</button>
+                    </form>
+                    <form class="d-inline" method="post" action="/floors/<%= floor.id %>/delete">
+                      <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this floor?');">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('partials/footer') %>
